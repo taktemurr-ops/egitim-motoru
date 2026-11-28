@@ -96,11 +96,12 @@ List<Ingredient> aggregate(Iterable<(Ingredient, double)> items) {
   final total = <String, double>{};
   final first = <String, Ingredient>{};
   for (final (i, f) in items) {
-    final k = '${i.name.trim().toLowerCase()}|${i.unit.trim().toLowerCase()}';
+    // "İncir" ile "incir" aynı kalemdir (Türkçe İ/ı katlaması).
+    final k = '${i.name.trim().folded}|${i.unit.trim().folded}';
     total[k] = (total[k] ?? 0) + i.qty * f;
     first.putIfAbsent(k, () => i);
   }
-  final keys = total.keys.toList()..sort();
+  final keys = total.keys.toList()..sort((a, b) => compareText(first[a]!.name, first[b]!.name));
   return [for (final k in keys) Ingredient(first[k]!.name, total[k]!, first[k]!.unit)];
 }
 

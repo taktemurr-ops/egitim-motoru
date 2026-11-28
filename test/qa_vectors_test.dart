@@ -81,4 +81,21 @@ void main() {
     f.sort((a, b) => compareText(a, b, 'fr'));
     expect(f, ['Allemagne', 'Égypte', 'Espagne', 'Zambie']);
   });
+
+  test('alışveriş listesi: İncir = incir, Türkçe sıra, yedek gidiş-dönüş', () {
+    final sum = aggregate([
+      (const Ingredient('İncir', 2, 'adet'), 1.0),
+      (const Ingredient('incir', 3, 'adet'), 1.0),
+      (const Ingredient('Zeytin', 100, 'g'), 1.0),
+      (const Ingredient('Çay', 50, 'g'), 1.0),
+      (const Ingredient('Un', 100, 'g'), 1.0),
+    ]);
+    expect(sum.map((e) => e.name).toList(), ['Çay', 'İncir', 'Un', 'Zeytin']);
+    expect(sum[1].qty, 5);
+    final r = Recipe('1', 'Şakşuka', 2, const [Ingredient('patlıcan', 2, 'adet')], const ['Kızart'], const ['sebze']);
+    final back = importRecipes(exportRecipes([r]));
+    expect(back.single.title, 'Şakşuka');
+    expect(back.single.ingredients.single.name, 'patlıcan');
+    expect(() => importRecipes('bozuk'), throwsFormatException);
+  });
 }

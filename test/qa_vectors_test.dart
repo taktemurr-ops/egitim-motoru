@@ -101,4 +101,25 @@ void main() {
     expect(back.single.ingredients.single.name, 'patlıcan');
     expect(() => importRecipes('bozuk'), throwsFormatException);
   });
+
+  test('kutup bölgesi: "—" yerine en yakın enlem yöntemiyle sıralı vakitler', () {
+    for (final (date, lat, lng, tz) in [
+      (DateTime(2026, 6, 21), 69.65, 18.96, 2.0), // Tromsø, gece yarısı güneşi
+      (DateTime(2026, 12, 21), 69.65, 18.96, 1.0), // Tromsø, kutup gecesi
+      (DateTime(2026, 12, 21), 78.22, 15.65, 1.0), // Svalbard
+      (DateTime(2026, 6, 21), -75.0, 0.0, 0.0), // Antarktika
+    ]) {
+      final d = prayerTimes(date, lat, lng, tz, methodById('diyanet'));
+      expect(d.approximated, isTrue, reason: '$lat');
+      expect(d.nearestLat!.abs(), lessThan(lat.abs()));
+      expect(d.nearestLat!.sign, lat.sign);
+      for (var i = 0; i < 6; i++) {
+        expect(d.times[i], isNotNull);
+        expect(d.times[i]!.day, date.day);
+        if (i > 0) expect(d.times[i]!.isAfter(d.times[i - 1]!), isTrue, reason: '$lat vakit $i');
+      }
+    }
+    // Normal enlemde yöntem devreye girmez.
+    expect(prayerTimes(DateTime(2026, 6, 21), 41.01, 28.98, 3, methodById('diyanet')).approximated, isFalse);
+  });
 }

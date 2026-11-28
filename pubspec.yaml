@@ -13,7 +13,7 @@ dependencies:
   studio_core:
     git:
       url: https://github.com/taktemurr-ops/studio-core
-      ref: 8cb935c63a86ca3e5fb38758edd5bb8ec44dccdd
+      ref: a44464f80503f1644c54f338339f4b78e2c63ae1
   # Dil kursu ve Arap harflerinde seslendirme: cihazın TTS motoru (MIT).
   flutter_tts: ^4.2.5
   flutter_local_notifications: ">=19.0.0 <20.0.0"

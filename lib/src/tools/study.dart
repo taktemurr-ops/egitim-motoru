@@ -255,7 +255,7 @@ class _NetCalcToolState extends State<NetCalcTool> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Expanded(child: Text('${C(t, name)} ($q)', style: const TextStyle(fontWeight: FontWeight.w800))),
-            Text('${L(t, 'net')}: ${net.toStringAsFixed(2)}',
+            Text('${L(t, 'net')}: ${net.toStringAsFixed(2).dec}',
                 style: TextStyle(color: over ? Colors.redAccent : AppLook.of(context).accent, fontWeight: FontWeight.w800)),
           ]),
           Row(children: [
@@ -279,7 +279,7 @@ class _NetCalcToolState extends State<NetCalcTool> {
           onChanged: (v) => setState(() => _kind = v),
         ),
       ),
-      BigReadout(total.toStringAsFixed(2), caption: L(t, 'total_net')),
+      BigReadout(total.toStringAsFixed(2).dec, caption: L(t, 'total_net')),
       if (warn) AppInfoCard(L(t, 'too_many_answers'), icon: Icons.warning_amber_rounded),
       ...rows,
       AppInfoCard(Lf(t, 'net_rule', {'n': k.ratio})),

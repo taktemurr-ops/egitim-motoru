@@ -179,9 +179,9 @@ class _PhysicsToolState extends State<PhysicsTool> with SingleTickerProviderStat
           if (_sim == 0) ...[
             _slider(L(t, 'speed'), _v, 1, 50, 'm/s', (x) => _v = x),
             _slider(L(t, 'angle'), _angle, 1, 89, '°', (x) => _angle = x),
-            AppResult(label: L(t, 'range'), value: '${p.range.toStringAsFixed(1)} m', lang: t.lang),
-            AppResult(label: L(t, 'max_height'), value: '${p.maxH.toStringAsFixed(1)} m', lang: t.lang),
-            AppResult(label: L(t, 'flight_time'), value: '${p.time.toStringAsFixed(2)} s', lang: t.lang),
+            AppResult(label: L(t, 'range'), value: '${p.range.toStringAsFixed(1).dec} m', lang: t.lang),
+            AppResult(label: L(t, 'max_height'), value: '${p.maxH.toStringAsFixed(1).dec} m', lang: t.lang),
+            AppResult(label: L(t, 'flight_time'), value: '${p.time.toStringAsFixed(2).dec} s', lang: t.lang),
           ],
           if (_sim == 1) ...[
             _slider(L(t, 'length'), _len, 0.2, 10, 'm', (x) => _len = x),
@@ -189,14 +189,14 @@ class _PhysicsToolState extends State<PhysicsTool> with SingleTickerProviderStat
             _slider(L(t, 'damping'), _damp, 0, 1, '', (x) => _damp = x),
             AppResult(
                 label: '${L(t, 'period')} (≈ 2π√(L/g))',
-                value: '${(2 * math.pi * math.sqrt(_len / _g)).toStringAsFixed(2)} s',
+                value: '${(2 * math.pi * math.sqrt(_len / _g)).toStringAsFixed(2).dec} s',
                 lang: t.lang),
           ],
           if (_sim == 2) ...[
             _slider(L(t, 'stiffness'), _k, 1, 100, 'N/m', (x) => _k = x),
             _slider(L(t, 'mass'), _m, 0.1, 10, 'kg', (x) => _m = x),
             _slider(L(t, 'damping'), _damp, 0, 2, '', (x) => _damp = x),
-            AppResult(label: '${L(t, 'period')} (2π√(m/k))', value: '${(2 * math.pi * math.sqrt(_m / _k)).toStringAsFixed(2)} s', lang: t.lang),
+            AppResult(label: '${L(t, 'period')} (2π√(m/k))', value: '${(2 * math.pi * math.sqrt(_m / _k)).toStringAsFixed(2).dec} s', lang: t.lang),
           ],
           _slider(L(t, 'gravity'), _g, 1, 25, 'm/s²', (x) => _g = x),
         ]),
@@ -867,7 +867,7 @@ class _MoonSunToolState extends State<MoonSunTool> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(phases[m.phase], style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
               Text('${L(t, 'illumination')}: ${(m.illumination * 100).round()}%'),
-              Text('${L(t, 'moon_age')}: ${m.age.toStringAsFixed(1)} ${L(t, 'days')}'),
+              Text('${L(t, 'moon_age')}: ${m.age.toStringAsFixed(1).dec} ${L(t, 'days')}'),
             ]),
           ),
         ]),

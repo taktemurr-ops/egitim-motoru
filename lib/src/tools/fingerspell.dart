@@ -202,7 +202,7 @@ class _FingerspellState extends State<FingerspellTool> {
         child: Row(children: [
           Text(L(t, 'speed')),
           Expanded(
-            child: Slider(value: _speed, min: 0.5, max: 2.5, divisions: 8, label: _speed.toStringAsFixed(1), onChanged: (v) => setState(() => _speed = v)),
+            child: Slider(value: _speed, min: 0.5, max: 2.5, divisions: 8, label: _speed.toStringAsFixed(1).dec, onChanged: (v) => setState(() => _speed = v)),
           ),
         ]),
       );

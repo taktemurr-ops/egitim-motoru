@@ -259,6 +259,8 @@ class _PrayerTimesToolState extends State<PrayerTimesTool> {
           ]),
         ),
       ],
+      if (pd.approximated)
+        AppInfoCard(Lf(t, 'pr_high_lat', {'lat': num1(pd.nearestLat!.abs())}), icon: Icons.wb_twilight_rounded),
       AppInfoCard(L(t, 'calc_note'), icon: Icons.info_outline_rounded),
     ]);
   }
@@ -376,7 +378,7 @@ class _QiblaToolState extends State<QiblaTool> {
           unawaited(savePlace(t, v));
         },
       ),
-      BigReadout('${q.toStringAsFixed(1)}°', caption: L(t, 'qibla_from_north')),
+      BigReadout('${q.toStringAsFixed(1).dec}°', caption: L(t, 'qibla_from_north')),
       if (sensor)
         Center(
           child: SizedBox(
@@ -399,7 +401,7 @@ class _QiblaToolState extends State<QiblaTool> {
           if (sensor)
             AppResult(
               label: L(t, 'mag_decl'),
-              value: '${dec.abs().toStringAsFixed(1)}° ${dec >= 0 ? Ls(t, 'cardinals')[1] : Ls(t, 'cardinals')[3]}',
+              value: '${dec.abs().toStringAsFixed(1).dec}° ${dec >= 0 ? Ls(t, 'cardinals')[1] : Ls(t, 'cardinals')[3]}',
               lang: t.lang,
             ),
         ]),

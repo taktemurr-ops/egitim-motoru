@@ -94,7 +94,12 @@ class PrayerDay {
 
   /// imsak, güneş, öğle, ikindi, akşam, yatsı
   final List<DateTime?> times;
-  const PrayerDay(this.date, this.times);
+
+  /// Kutup bölgesinde (güneş batmıyor/doğmuyor) oluşmayan vakitler "en yakın
+  /// enlem" yöntemiyle bu enlemden alındıysa o enlem; aksi hâlde null.
+  final double? nearestLat;
+  const PrayerDay(this.date, this.times, {this.nearestLat});
+  bool get approximated => nearestLat != null;
   DateTime? get fajr => times[0];
   DateTime? get sunrise => times[1];
   DateTime? get dhuhr => times[2];
@@ -105,7 +110,40 @@ class PrayerDay {
 
 /// Namaz vakitlerini hesaplar. [tz]: o tarihteki UTC farkı (saat).
 /// [hanafi]: ikindi için gölge oranı 2 (aksi 1).
+///
+/// Kutup bölgesinde güneş o gün hiç batmıyor ya da doğmuyorsa bazı vakitler
+/// oluşmaz. Bu durumda, yüksek enlemli ülkelerdeki müftülüklerin ve Diyanet'in
+/// yurt dışı takvimlerinde yaygın olan "en yakın enlem" (akrabü'l-bilad)
+/// yöntemi uygulanır: oluşmayan vakitler, aynı boylamda bütün vakitlerin
+/// oluştuğu en yakın enlemden alınır ve [PrayerDay.nearestLat] doldurulur.
 PrayerDay prayerTimes(DateTime date, double lat, double lng, double tz, PrayerMethod m, {bool hanafi = false}) {
+  final d = _prayerTimesAt(date, lat, lng, tz, m, hanafi);
+  if (!d.times.contains(null)) return d;
+  for (var step = 1; step <= 180; step++) {
+    final l = lat - lat.sign * step * 0.5;
+    if (l.sign != lat.sign && l != 0) break;
+    final near = _prayerTimesAt(date, l, lng, tz, m, hanafi);
+    if (_ordered(near)) {
+      // Tutarlı bir dizi olsun diye öğle dışındaki bütün vakitler o enlemden alınır.
+      return PrayerDay(d.date, [for (var i = 0; i < 6; i++) i == 2 ? (d.times[2] ?? near.times[2]) : near.times[i]],
+          nearestLat: l);
+    }
+  }
+  return d;
+}
+
+/// Bütün vakitler var, aynı takvim gününde ve sıralı mı?
+bool _ordered(PrayerDay p) {
+  final t = p.times;
+  if (t.contains(null)) return false;
+  for (var i = 0; i < 6; i++) {
+    if (t[i]!.day != p.date.day) return false;
+    if (i > 0 && !t[i]!.isAfter(t[i - 1]!)) return false;
+  }
+  return true;
+}
+
+PrayerDay _prayerTimesAt(DateTime date, double lat, double lng, double tz, PrayerMethod m, bool hanafi) {
   final jd = julianDay(date.year, date.month, date.day) - lng / (15 * 24);
 
   double midDay(double t) => _fixHour(12 - sunPosition(jd + t).eqt);

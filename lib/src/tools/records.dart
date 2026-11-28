@@ -13,6 +13,7 @@ import 'package:studio_core/apps/apps.dart';
 
 import '../common.dart';
 import '../platform/notify.dart';
+import '../fold.dart';
 
 enum FType { text, multiline, number, date, days, check, choice }
 
@@ -260,7 +261,7 @@ class _RecordsToolState extends State<RecordsTool> {
       case SortMode.dateDesc:
         list.sort((a, b) => '${b[spec.dateField]}'.compareTo('${a[spec.dateField]}'));
       case SortMode.group:
-        list.sort((a, b) => '${a[spec.groupField] ?? ''}'.toLowerCase().compareTo('${b[spec.groupField] ?? ''}'.toLowerCase()));
+        list.sort((a, b) => compareText('${a[spec.groupField] ?? ''}', '${b[spec.groupField] ?? ''}', t.lang));
     }
     return list;
   }

@@ -447,7 +447,7 @@ class _AtlasToolState extends State<AtlasTool> {
             (q.isEmpty || C(t, kCountries[i].name).folded.contains(q) || kCountries[i].capital.folded.contains(q)))
           i,
     ];
-    list.sort((a, b) => C(t, kCountries[a].name).compareTo(C(t, kCountries[b].name)));
+    list.sort((a, b) => compareText(C(t, kCountries[a].name), C(t, kCountries[b].name), t.lang));
     final accent = AppLook.of(context).accent;
     return ToolList(children: [
       Choice<String>(

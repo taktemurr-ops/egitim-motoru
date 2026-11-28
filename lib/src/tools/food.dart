@@ -312,7 +312,7 @@ class _RecipeToolState extends State<RecipeTool> {
             r.tags.any((g) => g.folded.contains(q)) ||
             r.ingredients.any((i) => i.name.folded.contains(q)))
         .toList()
-      ..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+      ..sort((a, b) => compareText(a.title, b.title, t.lang));
     return ToolList(children: [
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),

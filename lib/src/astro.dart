@@ -10,6 +10,8 @@ library;
 
 import 'dart:math' as math;
 
+import 'hilal.dart';
+
 double _rad(double d) => d * math.pi / 180;
 double _deg(double r) => r * 180 / math.pi;
 double _fix(double a, double b) {
@@ -259,25 +261,39 @@ DateTime jdnToGregorian(int j) {
   return DateTime(100 * b + d - 4800 + m ~/ 10, m + 3 - 12 * (m ~/ 10), e - (153 * m + 2) ~/ 5 + 1);
 }
 
-// Tablo usulü (aritmetik, "Kuwaiti") Hicri takvim; arac-motoru ile aynı.
+// Tablo usulü (aritmetik, "Kuwaiti") Hicri takvim. Yalnız ay sırasını
+// (yıl/ay numarasını) bulmak için kullanılır: ay başları [hilalMonthStartJdn]
+// ile hilal görünürlüğünden hesaplanır (Diyanet ölçütü).
 const int _islamicEpoch = 1948440;
 int hijriToJdn(int y, int m, int d) =>
     d + (29.5 * (m - 1)).ceil() + (y - 1) * 354 + ((3 + 11 * y) / 30).floor() + _islamicEpoch - 1;
 
+(int, int) _tabularYm(int j) {
+  final y = ((30 * (j - _islamicEpoch) + 10646) / 10631).floor();
+  final m = math.min<int>(12, ((j - (29 + hijriToJdn(y, 1, 1))) / 29.5).ceil() + 1);
+  return (y, m);
+}
+
 /// Miladi → Hicri (yıl, ay, gün). [adjust]: elle gün düzeltmesi (±2).
 (int, int, int) toHijri(DateTime g, {int adjust = 0}) {
   final j = gregorianToJdn(g.year, g.month, g.day) + adjust;
-  final y = ((30 * (j - _islamicEpoch) + 10646) / 10631).floor();
-  final m = math.min<int>(12, ((j - (29 + hijriToJdn(y, 1, 1))) / 29.5).ceil() + 1);
-  final d = j - hijriToJdn(y, m, 1) + 1;
-  return (y, m, d);
+  final k = hilalLunationOf(j);
+  final start = hilalMonthStartJdn(k);
+  final (y, m) = _tabularYm(start + 14);
+  return (y, m, j - start + 1);
 }
 
-/// Hicri → Miladi.
-DateTime fromHijri(int y, int m, int d, {int adjust = 0}) => jdnToGregorian(hijriToJdn(y, m, d) - adjust);
+/// Hicri ayın ilk gününün Jülyen gün numarası.
+int _monthStart(int y, int m) => hilalMonthStartJdn(hilalLunationOf(hijriToJdn(y, m, 15)));
 
-/// Hicri ay uzunluğu (tablo usulü).
-int hijriMonthLength(int y, int m) => m == 12 ? hijriToJdn(y + 1, 1, 1) - hijriToJdn(y, 12, 1) : hijriToJdn(y, m + 1, 1) - hijriToJdn(y, m, 1);
+/// Hicri → Miladi.
+DateTime fromHijri(int y, int m, int d, {int adjust = 0}) => jdnToGregorian(_monthStart(y, m) + d - 1 - adjust);
+
+/// Hicri ay uzunluğu (29 ya da 30).
+int hijriMonthLength(int y, int m) {
+  final k = hilalLunationOf(hijriToJdn(y, m, 15));
+  return hilalMonthStartJdn(k + 1) - hilalMonthStartJdn(k);
+}
 
 // ------------------------------------------------------------ yıldız
 

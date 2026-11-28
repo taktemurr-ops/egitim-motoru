@@ -43,7 +43,10 @@ void main() {
 
   test('dini günler 2027: Diyanet takvimi', () {
     // Kaynak: Diyanet 2027 dini günler takvimi (milligazete.com.tr, 2026).
-    final up = {for (final (h, d) in upcomingHolyDays(DateTime(2026, 11, 28), count: 14)) h.name.first: d};
+    final up = <String, DateTime>{};
+    for (final (h, d) in upcomingHolyDays(DateTime(2026, 11, 28), count: 14)) {
+      up.putIfAbsent(h.name.first, () => d);
+    }
     expect(up['Regaib Kandili'], DateTime(2026, 12, 10));
     expect(up['Ramazan Başlangıcı'], DateTime(2027, 2, 8));
     expect(up['Kadir Gecesi'], DateTime(2027, 3, 5));

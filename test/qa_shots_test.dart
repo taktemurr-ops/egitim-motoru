@@ -71,6 +71,7 @@ Future<AppServices> _open(WidgetTester t, AppTool tool, String lang, Size size, 
   await t.pumpWidget(RepaintBoundary(
     key: _key,
     child: MaterialApp(
+      key: UniqueKey(),
       debugShowCheckedModeBanner: false,
       locale: Locale(lang),
       supportedLocales: const [Locale('tr'), Locale('ar'), Locale('ja'), Locale('en')],
@@ -89,12 +90,6 @@ Future<AppServices> _open(WidgetTester t, AppTool tool, String lang, Size size, 
   return s;
 }
 
-Future<void> _tapText(WidgetTester t, String s) async {
-  final f = find.text(s);
-  if (f.evaluate().isEmpty) return;
-  await t.tap(f.first, warnIfMissed: false);
-  await t.pump(const Duration(milliseconds: 50));
-}
 
 const _sizes = [('p', Size(393, 852)), ('t', Size(1280, 800))];
 const _langs = ['tr', 'ar', 'ja'];

@@ -119,7 +119,7 @@ class _ExamCountdownToolState extends State<ExamCountdownTool> {
               Text(
                 e.$2.isAfter(now)
                     ? '${e.$2.difference(now).inDays} ${L(t, 'days')} ${e.$2.difference(now).inHours % 24} ${L(t, 'hours')}'
-                    : L(t, 'passed'),
+                    : Lcap(t, 'passed'),
                 style: TextStyle(color: s.accent, fontWeight: FontWeight.w800),
               ),
               IconButton(

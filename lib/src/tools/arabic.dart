@@ -111,8 +111,8 @@ class _ArabicState extends State<ArabicLettersTool> {
   String _markDesc(ArMark m) {
     final where = L(t, m.below ? 'ar_below' : 'ar_above');
     final what = switch (m.vowel) {
-      '' => L(t, 'ar_no_vowel'),
-      '+' => L(t, 'ar_double'),
+      '' => Lcap(t, 'ar_no_vowel'),
+      '+' => Lcap(t, 'ar_double'),
       'an' || 'in' || 'un' => '${m.vowel} · ${L(t, 'ar_nunation')}',
       _ => m.vowel,
     };
